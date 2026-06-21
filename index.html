@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>لوحة التحكم</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0f14;
+      --surface:   #151820;
+      --surface2:  #1c202c;
+      --border:    #252836;
+      --accent:    #5865f2;
+      --accent-h:  #4752c4;
+      --green:     #3ba55d;
+      --red:       #ed4245;
+      --text:      #e3e5e8;
+      --muted:     #72767d;
+      --radius:    12px;
+    }
+
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+    }
+
+    /* ===== سايدبار ===== */
+    .sidebar {
+      width: 220px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 0;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 20px 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .sidebar-logo .dot {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .sidebar-logo span { font-weight: 600; font-size: 15px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      margin: 2px 8px;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 14px;
+      transition: all .15s;
+      text-decoration: none;
+    }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: var(--accent); color: #fff; }
+    .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+    .sidebar-guild {
+      margin-top: auto;
+      padding: 16px 20px 0;
+      border-top: 1px solid var(--border);
+    }
+    .guild-badge {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface2);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .guild-badge .icon { font-size: 18px; }
+
+    /* ===== محتوى رئيسي ===== */
+    .main {
+      flex: 1;
+      overflow-y: auto;
+      padding: 32px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    /* ===== كاردز ===== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    /* ===== فورم ===== */
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input[type="text"]:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .toggle-label { font-size: 14px; }
+    .toggle-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+    }
+    .toggle input { opacity: 0; width: 0; height: 0; }
+    .toggle-slider {
+      position: absolute; inset: 0;
+      background: var(--border);
+      border-radius: 24px;
+      cursor: pointer;
+      transition: .2s;
+    }
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px; right: 3px;
+      transition: .2s;
+    }
+    .toggle input:checked + .toggle-slider { background: var(--accent); }
+    .toggle input:checked + .toggle-slider::before { transform: translateX(-20px); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      transition: all .15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-ghost { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ===== محرر الصورة ===== */
+    #image-editor {
+      position: relative;
+      display: inline-block;
+      cursor: default;
+      user-select: none;
+    }
+    #bg-preview {
+      display: block;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .drop-zone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      transition: border-color .15s;
+      margin-bottom: 16px;
+    }
+    .drop-zone:hover, .drop-zone.drag-over {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .drop-zone input { display: none; }
+
+    /* العناصر القابلة للسحب على الصورة */
+    .draggable-element {
+      position: absolute;
+      cursor: grab;
+      touch-action: none;
+    }
+    .draggable-element:active { cursor: grabbing; }
+    .draggable-element .handle {
+      border: 2px dashed rgba(88,101,242,.8);
+      border-radius: 6px;
+      padding: 4px;
+      background: rgba(0,0,0,.35);
+      backdrop-filter: blur(4px);
+    }
+    .draggable-element.selected .handle {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(88,101,242,.3);
+    }
+
+    /* أيقونة الأفاتار placeholder */
+    .avatar-placeholder {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px;
+      border: 3px solid #fff;
+    }
+    .name-placeholder {
+      font-size: 22px;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 1px 6px rgba(0,0,0,.7);
+      white-space: nowrap;
+    }
+
+    /* إعدادات العناصر */
+    .element-settings {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .element-settings h4 { margin-bottom: 12px; font-size: 13px; color: var(--muted); }
+    .coords { display: flex; gap: 8px; }
+    .coords input[type="number"] {
+      width: 80px;
+      margin-bottom: 0;
+    }
+
+    /* إحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+    .stat-number { font-size: 32px; font-weight: 600; color: var(--accent); }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* جدول */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: right; color: var(--muted); font-size: 12px; font-weight: 500;
+         padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 12px; border-bottom: 1px solid var(--border); }
+    tr:last-child td { border-bottom: none; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-green { background: rgba(59,165,93,.2); color: var(--green); }
+    .badge-red   { background: rgba(237,66,69,.2); color: var(--red); }
+
+    /* توست */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 14px;
+      z-index: 999;
+      transition: transform .25s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+    #toast.success { border-color: var(--green); }
+    #toast.error   { border-color: var(--red); }
+
+    .row { display: flex; gap: 12px; }
+    .row > * { flex: 1; }
+  </style>
+</head>
+<body>
+
+<!-- ===== سايدبار ===== -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="dot">🤖</div>
+    <span>لوحة التحكم</span>
+  </div>
+
+  <a class="nav-item active" onclick="showPage('welcome')" href="#">
+    <span class="icon">👋</span> الترحيب
+  </a>
+  <a class="nav-item" onclick="showPage('commands')" href="#">
+    <span class="icon">⚡</span> الأوامر
+  </a>
+  <a class="nav-item" onclick="showPage('invites')" href="#">
+    <span class="icon">📨</span> الإنفايتات
+  </a>
+  <a class="nav-item" onclick="showPage('settings')" href="#">
+    <span class="icon">⚙️</span> الإعدادات
+  </a>
+
+  <div class="sidebar-guild">
+    <div class="guild-badge">
+      <span class="icon">🏠</span>
+      <div>
+        <div id="guild-name" style="font-weight:500">السيرفر</div>
+        <div style="font-size:11px;color:var(--muted)" id="bot-status">● جاري التحميل...</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ===== المحتوى ===== -->
+<main class="main">
+
+  <!-- صفحة الترحيب -->
+  <div class="page active" id="page-welcome">
+    <div class="page-title">إعدادات الترحيب</div>
+
+    <!-- تفعيل + الروم -->
+    <div class="card">
+      <div class="card-title">التفعيل والروم</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">تفعيل رسائل الترحيب</div>
+          <div class="toggle-sub">عند إيقافها لن يُرسل البوت أي رسائل</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-welcome" onchange="saveWelcome()">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+      <div style="margin-top:16px">
+        <label>روم الترحيب</label>
+        <select id="channel-select" onchange="saveWelcome()">
+          <option value="">اختر روم...</option>
+        </select>
+      </div>
+      <div>
+        <label>نص الرسالة <span style="color:var(--muted);font-size:11px">{user} = منشن العضو | {server} = اسم السيرفر | {inviter} = من دعاه</span></label>
+        <textarea id="welcome-text" onchange="saveWelcome()">هلا وغلا {user}! 🎉 نورت سيرفر {server}
+📨 دعاك: {inviter}</textarea>
+      </div>
+    </div>
+
+    <!-- محرر الصورة -->
+    <div class="card">
+      <div class="card-title">صورة الترحيب — اسحب العناصر على الصورة</div>
+
+      <!-- رفع الخلفية -->
+      <div class="drop-zone" id="bg-drop" onclick="document.getElementById('bg-input').click()"
+           ondragover="e=>{e.preventDefault();this.classList.add('drag-over')}"
+           ondragleave="this.classList.remove('drag-over')"
+           ondrop="handleBgDrop(event)">
+        <input type="file" id="bg-input" accept="image/*" onchange="loadBg(event)">
+        <div style="font-size:28px;margin-bottom:8px">🖼️</div>
+        اسحب صورة الخلفية هنا أو اضغط لاختيارها
+      </div>
+
+      <!-- محرر الصورة -->
+      <div id="editor-wrap" style="display:none">
+        <div id="image-editor">
+          <img id="bg-preview" src="" alt="خلفية الترحيب">
+
+          <!-- أفاتار العضو -->
+          <div class="draggable-element selected" id="el-avatar" style="top:30%;right:10%">
+            <div class="handle">
+              <div class="avatar-placeholder">👤</div>
+            </div>
+          </div>
+
+          <!-- اسم العضو -->
+          <div class="draggable-element" id="el-name" style="top:55%;right:5%">
+            <div class="handle">
+              <div class="name-placeholder">اسم العضو</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- إعدادات الأفاتار -->
+        <div class="element-settings" id="settings-avatar">
+          <h4>🖼️ الأفاتار</h4>
+          <div class="row">
+            <div>
+              <label>حجم (px)</label>
+              <input type="number" id="avatar-size" value="80" min="40" max="300" oninput="updateAvatarStyle()">
+            </div>
+            <div>
+              <label>شكل</label>
+              <select id="avatar-shape" onchange="updateAvatarStyle()">
+                <option value="circle">دائري</option>
+                <option value="square">مربع</option>
+                <option value="rounded">مدور</option>
+              </select>
+            </div>
+            <div>
+              <label>حد (px)</label>
+              <input type="number" id="avatar-border" value="3" min="0" max="10" oninput="updateAvatarStyle()">
+            </div>
+            <div>
+              <label>لون الحد</label>
+              <input type="color" id="avatar-border-color" value="#ffffff" oninput="updateAvatarStyle()" style="width:100%;height:38px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg);margin-bottom:0;cursor:pointer">
+            </div>
+          </div>
+        </div>
+
+        <!-- إعدادات الاسم -->
+        <div class="element-settings" style="margin-top:8px" id="settings-name">
+          <h4>✏️ نص الاسم</h4>
+          <div class="row">
+            <div>
+              <label>حجم الخط (px)</label>
+              <input type="number" id="name-size" value="22" min="12" max="80" oninput="updateNameStyle()">
+            </div>
+            <div>
+              <label>لون النص</label>
+              <input type="color" id="name-color" value="#ffffff" oninput="updateNameStyle()" style="width:100%;height:38px;padding:2px;border-radius:8px;border:1px solid var(--border);background:var(--bg);margin-bottom:0;cursor:pointer">
+            </div>
+            <div>
+              <label>ظل النص</label>
+              <select id="name-shadow" onchange="updateNameStyle()">
+                <option value="strong">قوي</option>
+                <option value="soft">خفيف</option>
+                <option value="none">بدون</option>
+              </select>
+            </div>
+            <div>
+              <label>عرض أقصى (px)</label>
+              <input type="number" id="name-maxwidth" value="300" min="80" max="900" oninput="updateNameStyle()">
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="saveLayout()">💾 حفظ التخطيط</button>
+          <button class="btn btn-ghost" onclick="resetEditor()">↩️ إعادة تعيين</button>
+          <button class="btn btn-ghost" onclick="previewImage()">👁️ معاينة الصورة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- صفحة الأوامر -->
+  <div class="page" id="page-commands">
+    <div class="page-title">الأوامر</div>
+    <div class="card">
+      <div class="card-title">البادئة والأوامر المتاحة</div>
+      <label>بادئة الأوامر</label>
+      <div class="row" style="margin-bottom:16px">
+        <input type="text" id="prefix-input" value="!" style="margin-bottom:0;max-width:80px">
+        <button class="btn btn-primary" onclick="savePrefix()">حفظ</button>
+      </div>
+      <table>
+        <thead><tr><th>الأمر</th><th>الوصف</th><th>الصلاحية</th><th>الحالة</th></tr></thead>
+        <tbody id="commands-table">
+          <tr>
+            <td><code>!setwelcome</code></td>
+            <td>تحديد روم الترحيب</td>
+            <td>إدارة السيرفر</td>
+            <td><span class="badge badge-green">مفعّل</span></td>
+          </tr>
+          <tr>
+            <td><code>!welcome on/off</code></td>
+            <td>تشغيل أو إيقاف الترحيب</td>
+            <td>إدارة السيرفر</td>
+            <td><span class="badge badge-green">مفعّل</span></td>
+          </tr>
+          <tr>
+            <td><code>!welcomestatus</code></td>
+            <td>عرض الإعدادات الحالية</td>
+            <td>إدارة السيرفر</td>
+            <td><span class="badge badge-green">مفعّل</span></td>
+          </tr>
+          <tr>
+            <td><code>!invites [@عضو]</code></td>
+            <td>عرض الأعضاء المدعوين</td>
+            <td>الجميع</td>
+            <td><span class="badge badge-green">مفعّل</span></td>
+          </tr>
+          <tr>
+            <td><code>!clear [رقم]</code></td>
+            <td>حذف رسائل</td>
+            <td>إدارة الرسائل</td>
+            <td><span class="badge badge-green">مفعّل</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- صفحة الإنفايتات -->
+  <div class="page" id="page-invites">
+    <div class="page-title">إحصائيات الإنفايتات</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number" id="stat-total">—</div>
+        <div class="stat-label">إجمالي المدعوين</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-links">—</div>
+        <div class="stat-label">روابط نشطة</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="stat-members">—</div>
+        <div class="stat-label">أعضاء السيرفر</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">أكثر المدعوين</div>
+      <table>
+        <thead><tr><th>#</th><th>العضو</th><th>عدد المدعوين</th><th>الروابط</th></tr></thead>
+        <tbody id="invites-table">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted)">جاري التحميل...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- صفحة الإعدادات -->
+  <div class="page" id="page-settings">
+    <div class="page-title">إعدادات البوت</div>
+    <div class="card">
+      <div class="card-title">معلومات البوت</div>
+      <label>اسم البوت (يتغير عبر Discord Developer Portal)</label>
+      <input type="text" id="bot-name-display" disabled placeholder="يُحمَّل...">
+      <label>حالة البوت</label>
+      <select id="bot-status-select" onchange="saveBotStatus()">
+        <option value="online">🟢 أونلاين</option>
+        <option value="idle">🟡 غايب</option>
+        <option value="dnd">🔴 لا تزعج</option>
+        <option value="invisible">⚫ مخفي</option>
+      </select>
+      <label>نشاط البوت</label>
+      <div class="row">
+        <select id="activity-type" style="max-width:140px">
+          <option value="playing">يلعب</option>
+          <option value="watching">يشاهد</option>
+          <option value="listening">يستمع</option>
+        </select>
+        <input type="text" id="activity-text" placeholder="اكتب النشاط..." style="margin-bottom:0">
+        <button class="btn btn-primary" onclick="saveActivity()" style="flex:0">حفظ</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">خيارات متقدمة</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">حذف رسالة الأمر تلقائياً عند !clear</div>
+          <div class="toggle-sub">يحذف رسالة الأمر مع الرسائل المحددة</div>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-delete-cmd" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- توست -->
+<div id="toast">✅ <span id="toast-msg"></span></div>
+
+<script>
+// ===== التنقل =====
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'invites') loadInviteStats();
+}
+
+// ===== توست =====
+function toast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.className = 'show ' + type;
+  document.getElementById('toast-msg').textContent = msg;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ===== تحميل الإعدادات من الـ API =====
+async function loadSettings() {
+  try {
+    const r = await fetch('/api/settings');
+    const d = await r.json();
+    document.getElementById('toggle-welcome').checked = d.enabled ?? true;
+    document.getElementById('welcome-text').value = d.welcome_text ?? 'هلا وغلا {user}! 🎉 نورت سيرفر {server}\n📨 دعاك: {inviter}';
+    document.getElementById('guild-name').textContent = d.guild_name ?? 'السيرفر';
+    document.getElementById('bot-status').textContent = d.bot_online ? '● أونلاين' : '● غير متصل';
+    document.getElementById('bot-status').style.color = d.bot_online ? 'var(--green)' : 'var(--red)';
+    document.getElementById('stat-members').textContent = d.member_count ?? '—';
+
+    // تحميل الروومات
+    const sel = document.getElementById('channel-select');
+    sel.innerHTML = '<option value="">اختر روم...</option>';
+    (d.channels ?? []).forEach(ch => {
+      const o = document.createElement('option');
+      o.value = ch.id; o.textContent = '# ' + ch.name;
+      if (ch.id == d.channel_id) o.selected = true;
+      sel.appendChild(o);
+    });
+
+    // layout الصورة
+    if (d.image_layout) applyLayout(d.image_layout);
+    if (d.bg_image) {
+      document.getElementById('bg-preview').src = '/api/bg_image';
+      document.getElementById('editor-wrap').style.display = 'block';
+      document.getElementById('bg-drop').style.display = 'none';
+    }
+  } catch(e) {
+    console.warn('تعذر تحميل الإعدادات:', e);
+  }
+}
+
+// ===== حفظ إعدادات الترحيب =====
+async function saveWelcome() {
+  try {
+    await fetch('/api/settings', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        enabled: document.getElementById('toggle-welcome').checked,
+        channel_id: document.getElementById('channel-select').value,
+        welcome_text: document.getElementById('welcome-text').value,
+      })
+    });
+    toast('تم الحفظ ✓');
+  } catch(e) { toast('فشل الحفظ', 'error'); }
+}
+
+async function savePrefix() {
+  const p = document.getElementById('prefix-input').value.trim();
+  if (!p) return;
+  await fetch('/api/settings', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({prefix: p}) });
+  toast('تم تغيير البادئة إلى: ' + p);
+}
+
+async function saveBotStatus() {
+  await fetch('/api/bot_status', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({status: document.getElementById('bot-status-select').value}) });
+  toast('تم تغيير الحالة');
+}
+
+async function saveActivity() {
+  await fetch('/api/bot_activity', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({type: document.getElementById('activity-type').value, text: document.getElementById('activity-text').value}) });
+  toast('تم تحديث النشاط');
+}
+
+// ===== إحصائيات الإنفايتات =====
+async function loadInviteStats() {
+  try {
+    const r = await fetch('/api/invites');
+    const d = await r.json();
+    document.getElementById('stat-total').textContent = d.total_uses ?? 0;
+    document.getElementById('stat-links').textContent = d.total_links ?? 0;
+    const tbody = document.getElementById('invites-table');
+    if (!d.top || !d.top.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted)">لا توجد بيانات بعد</td></tr>';
+      return;
+    }
+    tbody.innerHTML = d.top.map((u,i) => `
+      <tr>
+        <td>${i+1}</td>
+        <td>${u.name}</td>
+        <td><b>${u.uses}</b></td>
+        <td>${u.links}</td>
+      </tr>`).join('');
+  } catch(e) {
+    document.getElementById('invites-table').innerHTML = '<tr><td colspan="4" style="color:var(--red);text-align:center">تعذر تحميل البيانات</td></tr>';
+  }
+}
+
+// ===================================================
+//  محرر الصورة — drag & drop للعناصر على الكانفاس
+// ===================================================
+function handleBgDrop(e) {
+  e.preventDefault();
+  document.getElementById('bg-drop').classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file && file.type.startsWith('image/')) loadBgFile(file);
+}
+
+function loadBg(e) { loadBgFile(e.target.files[0]); }
+
+function loadBgFile(file) {
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    const img = document.getElementById('bg-preview');
+    img.src = ev.target.result;
+    img.onload = () => initDraggables();
+
+    // رفع الصورة للسيرفر
+    const fd = new FormData();
+    fd.append('bg', file);
+    await fetch('/api/upload_bg', { method:'POST', body: fd });
+
+    document.getElementById('editor-wrap').style.display = 'block';
+    document.getElementById('bg-drop').style.display = 'none';
+    toast('تم رفع الصورة ✓');
+  };
+  reader.readAsDataURL(file);
+}
+
+function initDraggables() {
+  document.querySelectorAll('.draggable-element').forEach(el => {
+    el.addEventListener('mousedown', startDrag);
+    el.addEventListener('touchstart', startDrag, {passive:false});
+  });
+}
+
+let dragging = null, ox = 0, oy = 0;
+
+function startDrag(e) {
+  e.preventDefault();
+  const el = e.currentTarget;
+  document.querySelectorAll('.draggable-element').forEach(d => d.classList.remove('selected'));
+  el.classList.add('selected');
+  dragging = el;
+
+  const editor = document.getElementById('image-editor');
+  const rect = editor.getBoundingClientRect();
+  const elRect = el.getBoundingClientRect();
+  const pt = e.touches ? e.touches[0] : e;
+  ox = pt.clientX - elRect.left;
+  oy = pt.clientY - elRect.top;
+
+  const onMove = ev => {
+    if (!dragging) return;
+    ev.preventDefault();
+    const p = ev.touches ? ev.touches[0] : ev;
+    const edRect = editor.getBoundingClientRect();
+    let x = p.clientX - edRect.left - ox;
+    let y = p.clientY - edRect.top - oy;
+    // حدود
+    x = Math.max(0, Math.min(edRect.width - el.offsetWidth, x));
+    y = Math.max(0, Math.min(edRect.height - el.offsetHeight, y));
+    // نخزن كنسبة مئوية
+    el.style.right = '';
+    el.style.left = (x / edRect.width * 100) + '%';
+    el.style.top  = (y / edRect.height * 100) + '%';
+  };
+  const onUp = () => { dragging = null; };
+
+  document.addEventListener('mousemove', onMove);
+  document.addEventListener('mouseup', onUp, {once:true});
+  document.addEventListener('touchmove', onMove, {passive:false});
+  document.addEventListener('touchend', onUp, {once:true});
+}
+
+function updateAvatarStyle() {
+  const size   = parseInt(document.getElementById('avatar-size').value) || 80;
+  const shape  = document.getElementById('avatar-shape').value;
+  const border = parseInt(document.getElementById('avatar-border').value) || 0;
+  const color  = document.getElementById('avatar-border-color').value;
+  const ph = document.querySelector('.avatar-placeholder');
+  ph.style.width  = size + 'px';
+  ph.style.height = size + 'px';
+  ph.style.fontSize = (size * 0.4) + 'px';
+  ph.style.borderRadius = shape === 'circle' ? '50%' : shape === 'rounded' ? '16px' : '4px';
+  ph.style.border = border ? `${border}px solid ${color}` : 'none';
+}
+
+function updateNameStyle() {
+  const size     = parseInt(document.getElementById('name-size').value) || 22;
+  const color    = document.getElementById('name-color').value;
+  const shadow   = document.getElementById('name-shadow').value;
+  const maxWidth = parseInt(document.getElementById('name-maxwidth').value) || 300;
+  const shadows  = { strong:'0 2px 8px rgba(0,0,0,.9)', soft:'0 1px 4px rgba(0,0,0,.5)', none:'none' };
+  const ph = document.querySelector('.name-placeholder');
+  ph.style.fontSize   = size + 'px';
+  ph.style.color      = color;
+  ph.style.textShadow = shadows[shadow];
+  ph.style.maxWidth   = maxWidth + 'px';
+}
+
+function getLayout() {
+  const editor = document.getElementById('image-editor');
+  const { offsetWidth: W, offsetHeight: H } = editor;
+  const toPercent = el => ({
+    x: parseFloat(el.style.left  || 0),
+    y: parseFloat(el.style.top   || 0),
+  });
+  return {
+    avatar: {
+      ...toPercent(document.getElementById('el-avatar')),
+      size:   parseInt(document.getElementById('avatar-size').value) || 80,
+      shape:  document.getElementById('avatar-shape').value,
+      border: parseInt(document.getElementById('avatar-border').value) || 3,
+      border_color: document.getElementById('avatar-border-color').value,
+    },
+    name: {
+      ...toPercent(document.getElementById('el-name')),
+      size:      parseInt(document.getElementById('name-size').value) || 22,
+      color:     document.getElementById('name-color').value,
+      shadow:    document.getElementById('name-shadow').value,
+      max_width: parseInt(document.getElementById('name-maxwidth').value) || 300,
+    }
+  };
+}
+
+function applyLayout(layout) {
+  if (layout.avatar) {
+    const el = document.getElementById('el-avatar');
+    el.style.left = layout.avatar.x + '%';
+    el.style.top  = layout.avatar.y + '%';
+    el.style.right = '';
+    document.getElementById('avatar-size').value  = layout.avatar.size  || 80;
+    document.getElementById('avatar-shape').value = layout.avatar.shape || 'circle';
+    document.getElementById('avatar-border').value= layout.avatar.border ?? 3;
+    document.getElementById('avatar-border-color').value = layout.avatar.border_color || '#ffffff';
+    updateAvatarStyle();
+  }
+  if (layout.name) {
+    const el = document.getElementById('el-name');
+    el.style.left = layout.name.x + '%';
+    el.style.top  = layout.name.y + '%';
+    el.style.right = '';
+    document.getElementById('name-size').value     = layout.name.size  || 22;
+    document.getElementById('name-color').value    = layout.name.color || '#ffffff';
+    document.getElementById('name-shadow').value   = layout.name.shadow || 'strong';
+    document.getElementById('name-maxwidth').value = layout.name.max_width || 300;
+    updateNameStyle();
+  }
+}
+
+async function saveLayout() {
+  try {
+    await fetch('/api/image_layout', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(getLayout())
+    });
+    toast('تم حفظ التخطيط ✓');
+  } catch(e) { toast('فشل الحفظ', 'error'); }
+}
+
+function resetEditor() {
+  const av = document.getElementById('el-avatar');
+  av.style.left = '10%'; av.style.top = '30%'; av.style.right = '';
+  const nm = document.getElementById('el-name');
+  nm.style.left = '5%'; nm.style.top = '55%'; nm.style.right = '';
+  document.getElementById('avatar-size').value = 80;
+  document.getElementById('name-size').value   = 22;
+  updateAvatarStyle(); updateNameStyle();
+}
+
+async function previewImage() {
+  const layout = getLayout();
+  const r = await fetch('/api/preview_image', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(layout)
+  });
+  if (r.ok) {
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+  } else {
+    toast('تأكد من رفع صورة الخلفية أولاً', 'error');
+  }
+}
+
+// ===== تحميل أولي =====
+window.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+  initDraggables();
+});
+</script>
+</body>
+</html>
